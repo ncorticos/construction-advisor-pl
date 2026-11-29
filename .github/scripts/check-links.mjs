@@ -19,7 +19,7 @@ for (const f of files) {
   if (base) for (const m of src.matchAll(/GDP_BASE \+ '(\/[^']+)'/g)) urls.add(base + m[1]);
 }
 const UA = 'Mozilla/5.0 (link check; construction-advisor-pl)';
-async function probe(u) {
+async function probeOnce(u) {
   for (const method of ['HEAD', 'GET']) {
     try {
       const r = await fetch(u, { method, redirect: 'follow', headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) });
@@ -30,6 +30,14 @@ async function probe(u) {
       if (method === 'GET') return { u, s: 0, ok: false, err: e.cause?.code || e.name };
     }
   }
+}
+/* A timeout or a 5xx is often the server's moment, not a dead page: ask
+   once more after a pause before reporting it. */
+async function probe(u) {
+  const r = await probeOnce(u);
+  if (r.ok || (r.s >= 400 && r.s < 500)) return r;
+  await new Promise(res => setTimeout(res, 8000));
+  return probeOnce(u);
 }
 const list = [...urls];
 const res = [];
