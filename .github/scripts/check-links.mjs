@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const files = ['index.html', 'photos.js'];
-const skip = [/^https:\/\/fonts\.(googleapis|gstatic)\.com/, /^https:\/\/api\.github\.com/, /\{|\}|\$|'|…/];
+const skip = [/^https?:\/\/(schemas\.openxmlformats\.org|schemas\.microsoft\.com|purl\.org|www\.w3\.org)\b/, /^https:\/\/fonts\.(googleapis|gstatic)\.com/, /^https:\/\/api\.github\.com/, /\{|\}|\$|'|…/];
 const urls = new Set();
 for (const f of files) {
   let src = '';
