@@ -24,7 +24,7 @@ async function probeOnce(u) {
     try {
       const r = await fetch(u, { method, redirect: 'follow', headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) });
       if (r.ok) return { u, s: r.status, ok: true };
-      if (method === 'HEAD' && (r.status === 405 || r.status === 403 || r.status === 404)) continue;   // some servers refuse HEAD
+      if (method === 'HEAD') continue;   // some servers and CDNs answer HEAD badly but serve GET
       return { u, s: r.status, ok: false };
     } catch (e) {
       if (method === 'GET') return { u, s: 0, ok: false, err: e.cause?.code || e.name };
