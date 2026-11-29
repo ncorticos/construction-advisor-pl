@@ -14,11 +14,11 @@ for (const f of files) {
     const u = m[0].replace(/[.,;:]+$/, '');
     if (!skip.some(r => r.test(u))) urls.add(u);
   }
-  /* the Gerador de Preços units are written as GDP_BASE + '/path' */
+  /* price-base links may be written as GDP_BASE + '/path' */
   const base = (/const GDP_BASE = '([^']+)'/.exec(src) || [])[1];
   if (base) for (const m of src.matchAll(/GDP_BASE \+ '(\/[^']+)'/g)) urls.add(base + m[1]);
 }
-const UA = 'Mozilla/5.0 (link check; construction-advisor-pt)';
+const UA = 'Mozilla/5.0 (link check; construction-advisor-pl)';
 async function probe(u) {
   for (const method of ['HEAD', 'GET']) {
     try {
