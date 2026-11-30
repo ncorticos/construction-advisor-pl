@@ -672,7 +672,7 @@ footer{border-top:1px solid var(--line); margin-top:26px; background:var(--wash)
 const APP = {
   name:        'Construction Advisor PL',
   tabName:     'CA PL',   // short name for the browser tab, which truncates the full one
-  version:     '1.1.0',
+  version:     '1.2.0',
   author:      'Nuno Dinis Cortiços',
   institution: 'Lisbon School of Architecture, Universidade de Lisboa',
   builtWith:   'Claude Opus 5 (Anthropic)',
@@ -5829,9 +5829,28 @@ const AA_STATE = { present:false, savedAt:null, fromApp:null, fromVer:null,
    hand-off is kept (and saved with this assessment), so the student can
    reopen that same design there; it travels in the address, as it came. */
 const AA_URL = 'https://ncorticos.github.io/architecture-advisor-pl/';
+const AA_RETURN_KEY = 'arca-return-study';   // same origin as Architecture Advisor, so the cache is shared
+/** The study to hand back: the one that came with the hand-off, or the last one Architecture Advisor cached. */
+function aaStudyForReturn() {
+  if (AA_STATE.study) return AA_STATE.study;
+  try {
+    const h = JSON.parse(localStorage.getItem(AA_HANDOFF_KEY) || 'null');
+    const st = h && h.payload && h.payload.meta && h.payload.meta.study;
+    if (st && typeof st === 'object') return st;
+  } catch (e) {}
+  return null;
+}
+/** The way back: the study goes through the browser's cache (localStorage) and the address only says
+    '#return', so nothing is lost to address-length limits; if the cache is blocked, it rides in the address. */
 function backToArchitecture() {
-  const st = AA_STATE.study;
-  const w = window.open(AA_URL + (st ? '#study=' + encodeURIComponent(JSON.stringify(st)) : ''), '_blank');
+  const st = aaStudyForReturn();
+  let hash = '';
+  if (st) {
+    let cached = false;
+    try { localStorage.setItem(AA_RETURN_KEY, JSON.stringify(st)); cached = localStorage.getItem(AA_RETURN_KEY) !== null; } catch (e) {}
+    hash = cached ? '#return' : '#study=' + encodeURIComponent(JSON.stringify(st));
+  }
+  const w = window.open(AA_URL + hash, '_blank');
   if (!w) toast('The browser blocked the new tab — allow pop-ups for this site');
   else if (!st) toast('No Architecture Advisor study came with this assessment — it opens at its start');
 }
@@ -9273,8 +9292,8 @@ function mountApp(site, keepTab) {
       bk.innerHTML = (LANG === 'pl' && STATIC_PT['btnBackAA'] !== undefined) ? STATIC_PT['btnBackAA'] : '◂ Back to Architecture';
       bk.addEventListener('click', backToArchitecture);
     }
-    bk.className = 'tab cadbtn'; bk.hidden = false;
-    tl.appendChild(bk);
+    bk.className = 'btn'; bk.hidden = false;
+    { const rs = document.querySelector('#btnRestart'); if (rs && rs.parentNode) rs.parentNode.insertBefore(bk, rs); else tl.appendChild(bk); }
     undoReset();
   /* Pavements folded into Floors; a session still holding the old key lands
      on the tab that absorbed it rather than being thrown back to Climate. */
