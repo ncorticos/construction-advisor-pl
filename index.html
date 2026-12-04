@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Construction Advisor PL — Przegrody i kosztorys wg WT 2021</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMzIiIGZpbGw9IiMwMDAwMDAiLz4KICA8dGV4dCB4PSIzMiIgeT0iNDMiIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjI3IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj48dHNwYW4gZmlsbD0iI0ZGRkZGRiI+QzwvdHNwYW4+PHRzcGFuIGZpbGw9IiNEQzE0M0MiPkE8L3RzcGFuPjwvdGV4dD4KPC9zdmc+Cg==">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect rx='112' fill='%23000'/%3E%3Cpath d='M217.6 184.7 A64.0 105.0 0 1 0 217.6 325.3' fill='none' stroke='%23FFFFFF' stroke-width='30' stroke-linecap='round'/%3E%3Cpath d='M290.0 360.0 V242.0 L352.0 150.0 L414.0 242.0 V360.0' fill='none' stroke='%23DC143C' stroke-width='30' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M280.0 242.0 H424.0' stroke='%23DC143C' stroke-width='30' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CA PL">
 <style>
 :root{
   --bg:#ffffff;
@@ -501,6 +506,7 @@ footer{border-top:1px solid var(--line); margin-top:26px; background:var(--wash)
       <span class="meta" id="chipMeta"></span>
       <button class="btn" id="btnRestart" data-t="btnRestart" title="Discard this assessment and start a new one">Change the site</button>
     </div>
+    <button class="btn" id="btnInstall" data-t="btnInstall" style="display:none" title="Install this application on this computer or phone">Install app</button>
     <div class="langsel" id="langsel" role="group" aria-label="Language / Język">
       <button type="button" data-lang="en" aria-pressed="true" title="English">EN</button>
       <button type="button" data-lang="pl" aria-pressed="false" title="Polski">PL</button>
@@ -614,6 +620,7 @@ footer{border-top:1px solid var(--line); margin-top:26px; background:var(--wash)
         <span class="appname">Construction Advisor PL</span><span class="ver" id="footVer">v1.0.0</span>
         <p class="tag" data-t="footTag">An envelope designer for the Polish technical conditions (WT 2021), written for
            architecture students who have to meet a limit before they can argue with it.</p>
+        <p class="tag" data-t="footInstall">To use it as an app: in Chrome or Edge, the install icon in the address bar; on Android, menu ⋮ → Install app; on iPhone or iPad, Safari → Share → Add to Home Screen.</p>
       </div>
       <div>
         <h5 data-t="footAuthor">Author</h5>
@@ -672,7 +679,7 @@ footer{border-top:1px solid var(--line); margin-top:26px; background:var(--wash)
 const APP = {
   name:        'Construction Advisor PL',
   tabName:     'CA PL',   // short name for the browser tab, which truncates the full one
-  version:     '1.2.1',
+  version:     '1.3.0',
   author:      'Nuno Dinis Cortiços',
   institution: 'Lisbon School of Architecture, Universidade de Lisboa',
   builtWith:   'Claude Opus 5 (Anthropic)',
@@ -9439,6 +9446,8 @@ initSetup();
 Object.assign(STATIC_PT, {
  "brandsub": "Przegrody + kosztorys wg WT 2021",
  "btnRestart": "Zmień działkę",
+ "btnInstall": "Zainstaluj aplikację",
+ "footInstall": "Jako aplikacja: w Chrome lub Edge ikona instalacji na pasku adresu; na Androidzie menu ⋮ → Zainstaluj aplikację; na iPhonie lub iPadzie Safari → Udostępnij → Do ekranu początkowego.",
  "btnSave": "Zapisz",
  "btnExport": "Eksport",
  "btnUndo": "Cofnij",
@@ -10864,6 +10873,18 @@ const HELP_KB = [
   /* a first-time nudge, once per browser */
   try { if (!localStorage.getItem('aaHelpSeen')) { setTimeout(() => { if (panel.hidden) { tip.hidden = false; setTimeout(() => { tip.hidden = true; }, 9000); } try { localStorage.setItem('aaHelpSeen', '1'); } catch (e) {} }, 2500); } } catch (e) {}
   window.AA_HELP = { open, close, ask, kb:HELP_KB, lab };
+})();
+</script>
+<script>
+/* Installed as an app: the service worker keeps a copy for offline use, and the
+   header shows «Install app» whenever the browser offers to install it. */
+(() => {
+  if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  const b = document.getElementById('btnInstall'); let ev = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; if (b) b.style.display = ''; });
+  window.addEventListener('appinstalled', () => { ev = null; if (b) b.style.display = 'none'; });
+  if (b) b.addEventListener('click', async () => { if (!ev) return; ev.prompt(); try { await ev.userChoice; } catch (e) {} ev = null; b.style.display = 'none'; });
 })();
 </script>
 </body>
