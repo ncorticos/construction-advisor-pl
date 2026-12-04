@@ -1,32 +1,47 @@
 # Construction Advisor PL
 
-An envelope designer for the Polish technical conditions (WT 2021) — Polish edition (v1.0.0), built for architecture students who have to meet a limit before they can argue with it. It continues the assessment started in [Architecture Advisor PL](https://ncorticos.github.io/architecture-advisor-pl/).
+An envelope designer for the Polish technical conditions for buildings (WT 2021), built for architecture students who have to meet a limit before they can argue with it. Polish and English interface (Polish by default).
 
 **[Open the app](https://ncorticos.github.io/construction-advisor-pl/)**
 
-A site is a Polish town, its voivodeship and an altitude. The climate is read from the nearest of nineteen IMGW synoptic stations (normals 1991–2020): PN-EN 12831-1 winter zone I–V and design temperature, PN-76/B-03420 summer zone, heating degree-days (base 18 °C), season length and coldest-month mean. A study handed over from Architecture Advisor PL brings the building's coordinates, so the nearest station is used.
+Derived from [Construction Advisor PT](https://github.com/ncorticos/construction-advisor-pt) (v2.63.0): the same pages, layer editor, drawings, cost panels and report export, with the Portuguese regulation (SCE) replaced by the Polish one.
 
-The limits are those of the WT (Dz.U. 2022 poz. 1225, Załącznik nr 2, from 1 January 2021), national and the same in every zone:
+## How a site is read
 
-| Element | U<sub>C(max)</sub>, W/(m²·K) |
-|---|---|
-| External wall | 0,20 |
-| Wall to an unheated space | 0,30 |
-| Roof, flat roof, ceiling under an unheated attic, floor over a passage | 0,15 |
-| Floor over an unheated basement / crawl space | 0,25 |
-| Floor on the ground | 0,30 |
-| Window, balcony door | 0,90 |
-| Roof window | 1,10 |
-| External door | 1,30 |
+A site is a **town**, its **voivodeship** and the **IMGW synoptic station** that stands for it (the town's own station where there is one, otherwise the station nearest the voivodeship capital). The station gives:
 
-Summer: g<sub>C</sub> = g · f<sub>C</sub> ≤ 0,35. Methods: PN-EN ISO 6946, 13370, 10077-1, 13788, 10456. Dwelling ventilation: PN-83/B-03430/Az3:2000 exhaust streams.
+- the climate zone I–V of the PN-EN 12831-1 national annex and its design outdoor temperature θe (−16 to −24 °C), which the student can override where the zone map puts the site elsewhere;
+- the 1991–2020 monthly normals (temperature, precipitation) and heating degree-days, used by the condensation check.
 
-The interface is in English and Polish (PL switch). Costs are in złoty, net of VAT, with the VAT rate set by the student (8 % within the social housing programme, 23 % standard); unit prices are read from a Polish price base (Sekocenbud, Intercenbud) or a supplier's quote — nothing is bundled. The Suppliers tab lists checked Polish producers and national distributors; gaps are shown, not invented.
+The **indoor temperature class** (ti ≥ 16 °C, 8–16 °C, < 8 °C) selects the WT column that applies.
 
-### What is kept from the Portuguese edition, and why
+## What it checks
 
-Where no Polish text tabulates a step, a method table of the Portuguese Manual SCE is kept for teaching and labelled as such: the b<sub>ztu</sub> reduction coefficient, inertia classes, the shading-device factors and the simplified ventilation worksheet. None of its Portuguese limits are used. The solar figures per orientation are indicative, scaled by latitude. Shading costs are Portuguese estimates converted at 4,25 PLN/EUR, order of magnitude only.
+| Page | Requirement | Source |
+|---|---|---|
+| Roofs | Uc(max) roof / flat roof / ceiling under unheated attic | WT 2021, Załącznik nr 2, 1.1 |
+| Floors | Uc(max) over outside air, over unheated space, between heated storeys; floor on the ground with the ground included | WT 2021; PN-EN ISO 13370 (B′, dt, edge insulation Ψ) |
+| External walls | Uc(max); Glaser condensation screening at the coldest month of the station | WT 2021; PN-EN ISO 6946; PN-EN ISO 13788 |
+| Internal walls | Uc(max) towards unheated spaces, Δti ≥ 8 K, expansion joints | WT 2021 |
+| Windows | Uw(max) by zone and indoor temperature; roof windows; window-area cap A0 ≤ 0.15·Az + 0.03·Aw; declared U under PN-EN 14351-1 | WT 2021, Załącznik nr 2 |
+| Solar protections | gc = fC · gG ≤ 0.35 | WT 2021, Załącznik nr 2 |
+| Ventilation | Minimum exhaust per room; ventilation heat load at θe | PN-83/B-03430/Az3:2000 |
 
-One HTML file plus its photographs (`photos.js`, `photos/`). No build step, no server; nothing is uploaded.
+Every envelope element also carries quantities and a cost: area × unit price read from a Polish price base (Sekocenbud, Intercenbud) or a quotation, with VAT and contingency. Prices are not bundled.
 
-This is a teaching instrument, not a certified calculation and not an energy performance certificate.
+## Limits of this edition — read before teaching with it
+
+- **The WT values were transcribed for teaching and have not been checked against the published text** (Dz.U. 2022 poz. 1225) in this build. Check them, in particular the fC table of the shading devices, which windows the gc requirement covers, and which glazing the A0 rule counts.
+- Climate stations and zones come from the Architecture Advisor PL data set (19 IMGW stations). Some cities have no station of their own (Gdańsk reads Łeba).
+- Material λ and ρ for several generic materials are inherited from the Portuguese library (LNEC ITE 50 / EN ISO 10456). Use declared values of the specified products in real work.
+- The Suppliers directory and producer examples were written without network access to the companies' sites; the link-check workflow tests every address, but product lists must be confirmed.
+- The Polish translation is machine-assisted and should be proofread by a Polish speaker.
+- Removed from the Portuguese edition because they have no WT counterpart: SCE solar-gain tables (kWh per orientation), the b_ztu reduction coefficient, SCE thermal inertia classes and default door U-values.
+
+## Files
+
+One HTML file plus its photographs (`photos.js` and `photos/`). No build step, no server; nothing is uploaded. A monthly GitHub Action (`.github/workflows/link-check.yml`, also run on pull requests) checks every external link.
+
+## Author
+
+[Nuno Dinis Cortiços](https://ncorticos.github.io/professor-nuno-corticos/) — Lisbon School of Architecture, Universidade de Lisboa. Teaching instrument; not a certified calculation tool and not an energy performance certificate (świadectwo charakterystyki energetycznej).

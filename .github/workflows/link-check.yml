@@ -1,11 +1,12 @@
 name: Link check
-# Once a month, and on demand: every supplier, price-base, source and
+# Once a month, on demand and on every pull request: every supplier, source and
 # photo-credit link in the app is requested; dead ones open (or update) one
 # issue, so a broken link is found by the author before a student meets it.
 on:
   schedule:
     - cron: '17 6 1 * *'
   workflow_dispatch:
+  pull_request:
 permissions:
   contents: read
   issues: write
@@ -21,8 +22,11 @@ jobs:
         id: check
         continue-on-error: true
         run: node .github/scripts/check-links.mjs
+      - name: Fail the pull request on dead links
+        if: steps.check.outcome == 'failure' && github.event_name == 'pull_request'
+        run: exit 1
       - name: Report dead links in an issue
-        if: steps.check.outcome == 'failure'
+        if: steps.check.outcome == 'failure' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
