@@ -672,7 +672,7 @@ footer{border-top:1px solid var(--line); margin-top:26px; background:var(--wash)
 const APP = {
   name:        'Construction Advisor PL',
   tabName:     'CA PL',   // short name for the browser tab, which truncates the full one
-  version:     '1.2.0',
+  version:     '1.2.1',
   author:      'Nuno Dinis Cortiços',
   institution: 'Lisbon School of Architecture, Universidade de Lisboa',
   builtWith:   'Claude Opus 5 (Anthropic)',
@@ -5829,6 +5829,13 @@ const AA_STATE = { present:false, savedAt:null, fromApp:null, fromVer:null,
    hand-off is kept (and saved with this assessment), so the student can
    reopen that same design there; it travels in the address, as it came. */
 const AA_URL = 'https://ncorticos.github.io/architecture-advisor-pl/';
+/* version 2 of Architecture Advisor lives beside version 1: the way back goes to the one the study came from */
+const AA2_URL = 'https://ncorticos.github.io/architecture-advisor-2-pl/';
+function aaReturnUrl() {
+  let a = AA_STATE.fromApp;
+  if (!a) { try { const h = JSON.parse(localStorage.getItem(AA_HANDOFF_KEY) || 'null'); const f = h && h.payload && h.payload.meta && h.payload.meta.handoff && h.payload.meta.handoff.from; a = f && f.app; } catch (e) {} }
+  return /^Architecture Advisor 2\b/.test(a || '') ? AA2_URL : AA_URL;
+}
 const AA_RETURN_KEY = 'arca-return-study';   // same origin as Architecture Advisor, so the cache is shared
 /** The study to hand back: the one that came with the hand-off, or the last one Architecture Advisor cached. */
 function aaStudyForReturn() {
@@ -5850,7 +5857,7 @@ function backToArchitecture() {
     try { localStorage.setItem(AA_RETURN_KEY, JSON.stringify(st)); cached = localStorage.getItem(AA_RETURN_KEY) !== null; } catch (e) {}
     hash = cached ? '#return' : '#study=' + encodeURIComponent(JSON.stringify(st));
   }
-  const w = window.open(AA_URL + hash, '_blank');
+  const w = window.open(aaReturnUrl() + hash, '_blank');
   if (!w) toast('The browser blocked the new tab — allow pop-ups for this site');
   else if (!st) toast('No Architecture Advisor study came with this assessment — it opens at its start');
 }
