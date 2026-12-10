@@ -493,10 +493,14 @@ footer{border-top:1px solid var(--line); margin-top:26px; background:var(--wash)
   .page select{max-width:100% !important; min-width:0}
   .page .ctl{flex-wrap:wrap; min-width:0}
 }
+#aaMoved { padding:9px 20px; font-size:13px; line-height:1.45; background:#fff7e6; border-bottom:1px solid #f0d9a8; color:var(--ink); }
+#aaMoved a { font-weight:600; white-space:nowrap; }
+html.embed #aaMoved { display:none; }
 </style>
 </head>
 
 <body>
+<div id="aaMoved" role="note" data-t="aaMoved">The Construction Advisor now lives inside <b>Architecture Advisor 2</b>, as its <b>Construct</b> step: one study, one file. This page still works and opens your saved files, but it is no longer updated. <a href="https://ncorticos.github.io/architecture-advisor-2-pl/">Open Architecture Advisor 2 →</a></div>
 
 <header>
   <div class="hbar">
@@ -9445,6 +9449,7 @@ initSetup();
    ============================================================== */
 Object.assign(STATIC_PT, {
  "brandsub": "Przegrody + kosztorys wg WT 2021",
+ "aaMoved": "Construction Advisor działa teraz wewnątrz <b>Architecture Advisor 2</b>, jako krok <b>Buduj</b>: jedno studium, jeden plik. Ta strona nadal działa i otwiera zapisane pliki, ale nie będzie już aktualizowana. <a href=\"https://ncorticos.github.io/architecture-advisor-2-pl/\">Otwórz Architecture Advisor 2 →</a>",
  "btnRestart": "Zmień działkę",
  "btnInstall": "Zainstaluj aplikację",
  "footInstall": "Jako aplikacja: w Chrome lub Edge ikona instalacji na pasku adresu; na Androidzie menu ⋮ → Zainstaluj aplikację; na iPhonie lub iPadzie Safari → Udostępnij → Do ekranu początkowego.",
